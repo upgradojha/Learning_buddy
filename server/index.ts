@@ -56,7 +56,10 @@ app.use(
               "https://www.youtube.com",
               "https://s.ytimg.com",
             ],
-            "frame-src": ["https://www.youtube.com"],
+            "frame-src": [
+              "https://www.youtube.com",
+              "https://www.youtube-nocookie.com",
+            ],
             "media-src": [
               "'self'",
               "blob:",

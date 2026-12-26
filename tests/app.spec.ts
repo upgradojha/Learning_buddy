@@ -113,3 +113,21 @@ test("licensed MIT playback, pause, synchronized seek and cue replay", async ({
     .poll(() => media.evaluate((v: HTMLVideoElement) => v.paused))
     .toBe(true);
 });
+
+test("official privacy player keeps the cue offset when the API fails", async ({
+  page,
+}) => {
+  await page.route("https://www.youtube-nocookie.com/**", (route) =>
+    route.abort(),
+  );
+  await page.getByLabel("Play moment").click();
+  await page.getByText("Use YouTube’s privacy player").click();
+  const embed = page.getByTitle("YouTube video");
+  await expect(embed).toHaveAttribute(
+    "src",
+    /^https:\/\/www\.youtube-nocookie\.com\/embed\/nykOeWgQcHM\?.*start=80$/,
+  );
+  await expect(page.getByText(/sync off/)).toBeVisible();
+  await page.getByText("Play MIT copy").first().click();
+  await expect(page.locator("video")).toBeVisible();
+});

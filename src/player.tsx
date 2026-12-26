@@ -76,6 +76,27 @@ export function Player({
     pause: () => instance.current?.pauseVideo?.(),
     time: pos,
   };
+  function playPrivacyEmbed() {
+    if (!box.current) return;
+    clearTimeout(state.current.timer);
+    instance.current?.destroy?.();
+    const frame = document.createElement("iframe");
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.title = "YouTube video";
+    frame.width = "100%";
+    frame.height = "100%";
+    frame.src =
+      "https://www.youtube-nocookie.com/embed/" +
+      v.id +
+      "?playsinline=1&autoplay=1&start=" +
+      Math.floor(action.current.s ?? h.s);
+    box.current.replaceChildren(frame);
+    instance.current = null;
+    state.current.starting = false;
+    statusSet("embed");
+  }
   function playMIT() {
     if (!box.current) return;
     clearTimeout(state.current.timer);
@@ -134,7 +155,7 @@ export function Player({
     state.current.timer = setTimeout(failed, 14000);
     try {
       await loadYT();
-      if (!box.current) return;
+      if (!box.current || !state.current.starting) return;
       const target = document.createElement("div");
       box.current.replaceChildren(target);
       instance.current = new window.YT.Player(target, {
@@ -158,6 +179,8 @@ export function Player({
             target.playVideo();
           },
           onStateChange: ({ data }: any) => playSet(data === 1),
+          onAutoplayBlocked: () =>
+            notify("Press play in the YouTube player to start."),
           onError: failed,
         },
       });
@@ -213,7 +236,7 @@ export function Player({
     <section className="panel player">
       <div className="film">
         <div ref={box} className="embed" />
-        {status !== "ready" && status !== "mit" && (
+        {status !== "ready" && status !== "mit" && status !== "embed" && (
           <div
             className="poster"
             style={{
@@ -222,11 +245,13 @@ export function Player({
           >
             {status === "error" ? (
               <div className="failure">
-                YouTube playback unavailable here.
+                YouTube controls unavailable.
                 <a target="_blank" href={url}>
                   Open on YouTube ↗
                 </a>
-                <button onClick={toggle}>Retry YouTube</button>
+                <button onClick={playPrivacyEmbed}>
+                  Use YouTube’s privacy player
+                </button>
                 {v.media && (
                   <button className="primary" onClick={playMIT}>
                     Play MIT copy
@@ -249,66 +274,74 @@ export function Player({
           </div>
         )}
       </div>
-      <div className="transport">
-        <button title={playing ? "Pause" : "Play"} onClick={toggle}>
-          {playing ? (
-            <Pause fill="currentColor" />
-          ) : (
-            <Play fill="currentColor" />
-          )}
-        </button>
-        <button
-          title="Back 5 seconds"
-          onClick={() => seek(Math.max(0, pos - 5))}
-        >
-          <RotateCcw />
-        </button>
-        <span>{stamp(pos)}</span>
-        <input
-          aria-label="Seek"
-          type="range"
-          min="0"
-          step=".1"
-          max={duration || pos + 1}
-          value={pos}
-          onChange={(e) => seek(+e.target.value)}
-          style={{
-            background:
-              "linear-gradient(to right,var(--blue) " +
-              (100 * pos) / (duration || 1) +
-              "%,var(--line) 0)",
-          }}
-        />
-        <span>{duration ? stamp(duration) : "–:––"}</span>
-        <button
-          title="Mute"
-          onClick={() => {
-            const yt = instance.current;
-            if (!yt?.mute) return notify("Start playback first");
-            muted ? yt.unMute() : yt.mute();
-            mute(!muted);
-          }}
-        >
-          {muted ? <VolumeX /> : <Volume2 />}
-        </button>
-        <select
-          aria-label="Speed"
-          value={p.speed}
-          onChange={(e) => pref({ speed: +e.target.value })}
-        >
-          {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((x) => (
-            <option key={x} value={x}>
-              {x}×
-            </option>
-          ))}
-        </select>
-        <button
-          title="Fullscreen"
-          onClick={() => box.current?.parentElement?.requestFullscreen?.()}
-        >
-          <Maximize />
-        </button>
-      </div>
+      {status === "embed" ? (
+        <div className="transport">
+          <span>Use YouTube controls · sync off</span>
+          <button onClick={toggle}>Retry sync</button>
+          {v.media && <button onClick={playMIT}>Play MIT copy</button>}
+        </div>
+      ) : (
+        <div className="transport">
+          <button title={playing ? "Pause" : "Play"} onClick={toggle}>
+            {playing ? (
+              <Pause fill="currentColor" />
+            ) : (
+              <Play fill="currentColor" />
+            )}
+          </button>
+          <button
+            title="Back 5 seconds"
+            onClick={() => seek(Math.max(0, pos - 5))}
+          >
+            <RotateCcw />
+          </button>
+          <span>{stamp(pos)}</span>
+          <input
+            aria-label="Seek"
+            type="range"
+            min="0"
+            step=".1"
+            max={duration || pos + 1}
+            value={pos}
+            onChange={(e) => seek(+e.target.value)}
+            style={{
+              background:
+                "linear-gradient(to right,var(--blue) " +
+                (100 * pos) / (duration || 1) +
+                "%,var(--line) 0)",
+            }}
+          />
+          <span>{duration ? stamp(duration) : "–:––"}</span>
+          <button
+            title="Mute"
+            onClick={() => {
+              const yt = instance.current;
+              if (!yt?.mute) return notify("Start playback first");
+              muted ? yt.unMute() : yt.mute();
+              mute(!muted);
+            }}
+          >
+            {muted ? <VolumeX /> : <Volume2 />}
+          </button>
+          <select
+            aria-label="Speed"
+            value={p.speed}
+            onChange={(e) => pref({ speed: +e.target.value })}
+          >
+            {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((x) => (
+              <option key={x} value={x}>
+                {x}×
+              </option>
+            ))}
+          </select>
+          <button
+            title="Fullscreen"
+            onClick={() => box.current?.parentElement?.requestFullscreen?.()}
+          >
+            <Maximize />
+          </button>
+        </div>
+      )}
       <div className="info">
         <div>
           <h2>{v.title}</h2>
