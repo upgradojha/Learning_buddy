@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.8.2' }
+android {
+    namespace 'app.phraseway.learn'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.phraseway.learn'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '1.1'
+    }
+}

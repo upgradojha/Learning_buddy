@@ -72,3 +72,9 @@ The script uses the active Google account, project dsa-learning-dashboard and Mu
 For personal Gmail projects without a Google organization, open the printed Cloud Run Security link. Under Require authentication select Identity-Aware Proxy, follow Google's one-time OAuth branding and consent setup, authorize the IAP service agent as Cloud Run Invoker when prompted, and grant only your Google account IAP-secured Web App User for this service. Do not grant allUsers. A 403 before this step can be expected. See [Google's setup guide](https://cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run). The separate Phraseway account stores your learning history. Register the same email inside the private service for discovery.
 
 The service can scale to zero. It uses instance-based CPU billing while an instance is alive, including idle time, so the worker can process queued jobs between requests. Pending work may wait for another visit after scale-down. The single-instance setting limits resource use and is not a hard billing cap. Google may bill for compute, builds, network traffic, secrets and stored artifacts after credits expire or for ineligible usage. Check billing alerts, credit expiration and old image and secret versions. MongoDB Atlas is separately billed. The script leaves Atlas network rules unchanged. Standard Cloud Run outbound IPs can change. A dedicated static egress configuration has additional costs.
+
+### Private Android deployment
+
+Use the [Android Studio project in mobile](mobile/README.md) for the live IAP deployment. It uses a Custom Tab for Google sign-in. The Capacitor project above remains separate.
+
+The player opens the YouTube privacy-enhanced iframe at the selected timestamp immediately. Transcript sync needs the YouTube IFrame API. When unavailable, the embedded controls remain accessible. Try standard YouTube switches to the regular embed. Play MIT copy uses the separate licensed lecture where available.

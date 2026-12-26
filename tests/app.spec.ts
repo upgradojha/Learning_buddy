@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.route("https://www.youtube.com/**", (route) => route.abort());
+  await page.route("https://www.youtube-nocookie.com/**", (route) =>
+    route.abort(),
+  );
   await page.goto("/");
   await expect(page.locator(".current")).toContainText("course information");
 });
@@ -121,7 +124,7 @@ test("official privacy player keeps the cue offset when the API fails", async ({
     route.abort(),
   );
   await page.getByLabel("Play moment").click();
-  await page.getByText("Use YouTube’s privacy player").click();
+
   const embed = page.getByTitle("YouTube video");
   await expect(embed).toHaveAttribute(
     "src",
@@ -130,4 +133,41 @@ test("official privacy player keeps the cue offset when the API fails", async ({
   await expect(page.getByText(/sync off/)).toBeVisible();
   await page.getByText("Play MIT copy").first().click();
   await expect(page.locator("video")).toBeVisible();
+});
+
+test("a stalled API never covers the iframe or replaces the selected backup", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 805 });
+  let finish!: () => void;
+  const release = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  await page.route("https://www.youtube.com/iframe_api", async (route) => {
+    await release;
+    await route.fulfill({
+      contentType: "application/javascript",
+      body: "window.onYouTubeIframeAPIReady()",
+    });
+  });
+  await page.getByLabel("Play moment").click();
+  const frame = page.getByTitle("YouTube video");
+  await expect(frame).toBeVisible();
+  await expect(frame).toHaveAttribute(
+    "referrerpolicy",
+    "strict-origin-when-cross-origin",
+  );
+  await expect(page.locator(".poster")).toHaveCount(0);
+  await page.getByText("Try standard YouTube").click();
+  finish();
+  await expect(frame).toHaveAttribute(
+    "src",
+    /^https:\/\/www\.youtube\.com\/embed\/nykOeWgQcHM\?.*start=80$/,
+  );
+  await page.getByText("Play MIT copy").click();
+  await expect(page.getByTitle("Pause", { exact: true })).toBeVisible();
+  await expect(frame).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
 });

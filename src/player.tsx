@@ -9,7 +9,6 @@ import {
   ExternalLink,
   RotateCcw,
   RotateCw,
-  LoaderCircle,
 } from "lucide-react";
 import { api, stamp, youtube, notify } from "./api";
 declare global {
@@ -20,6 +19,7 @@ declare global {
 }
 let ready: Promise<void> | undefined;
 function loadYT() {
+  if (window.YT?.Player) return Promise.resolve();
   return (ready ??= new Promise<void>((resolve, reject) => {
     window.onYouTubeIframeAPIReady = () => resolve();
     const script = document.createElement("script");
@@ -76,10 +76,7 @@ export function Player({
     pause: () => instance.current?.pauseVideo?.(),
     time: pos,
   };
-  function playPrivacyEmbed() {
-    if (!box.current) return;
-    clearTimeout(state.current.timer);
-    instance.current?.destroy?.();
+  function mountFrame(sync: boolean) {
     const frame = document.createElement("iframe");
     frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     frame.allowFullscreen = true;
@@ -87,20 +84,35 @@ export function Player({
     frame.title = "YouTube video";
     frame.width = "100%";
     frame.height = "100%";
-    frame.src =
-      "https://www.youtube-nocookie.com/embed/" +
-      v.id +
-      "?playsinline=1&autoplay=1&start=" +
-      Math.floor(action.current.s ?? h.s);
-    box.current.replaceChildren(frame);
-    instance.current = null;
+    const host = sync ? "www.youtube-nocookie.com" : "www.youtube.com";
+    const params = new URLSearchParams({
+      playsinline: "1",
+      autoplay: "1",
+      controls: "1",
+      ...(sync ? { enablejsapi: "1", origin: location.origin } : {}),
+      start: String(Math.floor(action.current.s ?? h.s)),
+    });
+    frame.src = "https://" + host + "/embed/" + v.id + "?" + params;
+    box.current!.replaceChildren(frame);
+    return frame;
+  }
+  function resetPlayer() {
+    clearTimeout(state.current.timer);
     state.current.starting = false;
+    const old = instance.current;
+    instance.current = null;
+    box.current?.replaceChildren();
+    old?.destroy?.();
+    playSet(false);
+  }
+  function plainEmbed() {
+    resetPlayer();
+    mountFrame(false);
     statusSet("embed");
   }
   function playMIT() {
     if (!box.current) return;
-    clearTimeout(state.current.timer);
-    instance.current?.destroy?.();
+    resetPlayer();
     const media = document.createElement("video");
     media.playsInline = true;
     media.preload = "metadata";
@@ -140,52 +152,51 @@ export function Player({
     adapter.playVideo();
   }
   async function start() {
+    if (!box.current) return;
+    resetPlayer();
+    // Keep the iframe usable even when the optional YouTube API is blocked.
+    const frame = mountFrame(true);
+    const active = () => box.current?.contains(frame);
     statusSet("loading");
     state.current.starting = true;
-    const failed = () => {
-      clearTimeout(state.current.timer);
-      if (!box.current) return;
-      statusSet("error");
+    const nativeControls = () => {
+      if (!active()) return;
       state.current.starting = false;
-      instance.current?.destroy?.();
-      instance.current = null;
-      playSet(false);
+      statusSet("native");
     };
-    clearTimeout(state.current.timer);
-    state.current.timer = setTimeout(failed, 14000);
+    state.current.timer = setTimeout(nativeControls, 8000);
     try {
       await loadYT();
-      if (!box.current || !state.current.starting) return;
-      const target = document.createElement("div");
-      box.current.replaceChildren(target);
-      instance.current = new window.YT.Player(target, {
-        videoId: v.id,
-        width: "100%",
-        height: "100%",
-        playerVars: {
-          playsinline: 1,
-          autoplay: 1,
-          rel: 0,
-          start: Math.floor(action.current.s),
-          origin: location.origin,
-        },
+      if (!active() || !state.current.starting) return;
+      instance.current = new window.YT.Player(frame, {
+        host: "https://www.youtube-nocookie.com",
         events: {
           onReady: ({ target }: any) => {
+            if (!active()) return;
             clearTimeout(state.current.timer);
+            state.current.starting = false;
             statusSet("ready");
             dur(target.getDuration() || v.duration);
             target.setPlaybackRate(latest.current.p.speed);
-            target.seekTo(action.current.s, true);
-            target.playVideo();
+            if (target.getPlayerState() !== 1) {
+              target.seekTo(action.current.s, true);
+              target.playVideo();
+            }
           },
-          onStateChange: ({ data }: any) => playSet(data === 1),
-          onAutoplayBlocked: () =>
-            notify("Press play in the YouTube player to start."),
-          onError: failed,
+          onStateChange: ({ data }: any) => {
+            if (active()) playSet(data === 1);
+          },
+          onAutoplayBlocked: () => {
+            if (active()) notify("Press play in the YouTube player to start.");
+          },
+          onError: () => {
+            if (active()) plainEmbed();
+          },
         },
       });
     } catch {
-      failed();
+      clearTimeout(state.current.timer);
+      nativeControls();
     }
   }
   useEffect(() => {
@@ -236,48 +247,36 @@ export function Player({
     <section className="panel player">
       <div className="film">
         <div ref={box} className="embed" />
-        {status !== "ready" && status !== "mit" && status !== "embed" && (
+        {(status === "idle" || status === "error") && (
           <div
             className="poster"
             style={{
               backgroundImage: v.poster ? "url(/" + v.id + ".jpg)" : undefined,
             }}
           >
-            {status === "error" ? (
-              <div className="failure">
-                YouTube controls unavailable.
-                <a target="_blank" href={url}>
-                  Open on YouTube ↗
-                </a>
-                <button onClick={playPrivacyEmbed}>
-                  Use YouTube’s privacy player
-                </button>
-                {v.media && (
-                  <button className="primary" onClick={playMIT}>
-                    Play MIT copy
-                  </button>
-                )}
-              </div>
-            ) : (
-              <button
-                aria-label="Play moment"
-                className="bigplay"
-                onClick={toggle}
-              >
-                {status === "loading" ? (
-                  <LoaderCircle className="animate-spin" />
-                ) : (
-                  <Play fill="currentColor" />
-                )}
-              </button>
-            )}
+            <button
+              aria-label="Play moment"
+              className="bigplay"
+              onClick={toggle}
+            >
+              <Play fill="currentColor" />
+            </button>
           </div>
         )}
       </div>
-      {status === "embed" ? (
-        <div className="transport">
-          <span>Use YouTube controls · sync off</span>
-          <button onClick={toggle}>Retry sync</button>
+      {["embed", "loading", "native"].includes(status) ? (
+        <div className="transport native-controls">
+          <span>
+            {status === "loading"
+              ? "Connecting sync…"
+              : "Use YouTube controls · sync off"}
+          </span>
+          {status !== "embed" && (
+            <button onClick={plainEmbed}>Try standard YouTube</button>
+          )}
+          {status !== "loading" && (
+            <button onClick={() => seek(pos)}>Retry sync</button>
+          )}
           {v.media && <button onClick={playMIT}>Play MIT copy</button>}
         </div>
       ) : (
@@ -352,7 +351,7 @@ export function Player({
             </svg>
             {v.channel || "YouTube"}
             <span>·</span>
-            {v.media && status === "idle" ? (
+            {v.media && ["ready", "idle", "error"].includes(status) ? (
               <button onClick={playMIT}>Play MIT copy</button>
             ) : status === "mit" ? (
               "MIT copy"
