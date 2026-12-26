@@ -1,0 +1,16 @@
+.gcloudignore
+.git
+.env*
+node_modules
+dist
+media
+tests
+test-results
+playwright-report
+android
+ios
+*.log
+*.zip
+*.pem
+*.key
+deploy

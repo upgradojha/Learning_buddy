@@ -26,7 +26,21 @@ import { defaults, align, videoId, parseVtt, norm } from "../core";
 import path from "node:path";
 const prod = process.env.NODE_ENV === "production";
 if (prod && !process.env.SESSION_SECRET) throw Error("Set SESSION_SECRET");
-await setup();
+if (process.env.K_SERVICE && !process.env.MONGODB_URI)
+  throw Error("Cloud Run requires an explicit MongoDB URI");
+try {
+  await setup();
+  if (process.env.K_SERVICE) {
+    const count = await col("videos").countDocuments({
+      owner: "public",
+      count: { $gt: 0 },
+    });
+    console.log("MongoDB initialization complete. Indexed videos:", count);
+  }
+} catch (error: any) {
+  console.error("Database initialization failed", error.code ?? error.name);
+  process.exit(1);
+}
 const app = express(),
   api = express.Router();
 app.set("trust proxy", Number(process.env.PROXY_HOPS || 0));
@@ -43,14 +57,35 @@ app.use(
               "https://s.ytimg.com",
             ],
             "frame-src": ["https://www.youtube.com"],
-            "media-src": ["'self'", "blob:"],
+            "media-src": [
+              "'self'",
+              "blob:",
+              "https://archive.org",
+              "https://*.archive.org",
+            ],
           },
         }
       : false,
   }),
 );
-if (process.env.SEED_MIT !== "false")
-  app.use("/media", express.static("media", { fallthrough: false }));
+if (process.env.SEED_MIT !== "false") {
+  app.use("/media", express.static("media"));
+  // In Cloud Run use the published OCW download URL, avoiding a 1.2 GB image.
+  app.get("/media/:id.mp4", async (req, res) => {
+    const video = await col("videos").findOne({
+      owner: "public",
+      id: req.params.id,
+    });
+    if (
+      !video?.media ||
+      !/^https:\/\/archive\.org\/download\/MIT6\.0001F16\/MIT6_0001F16_Lecture_\d{2}_300k\.mp4$/.test(
+        video.media,
+      )
+    )
+      return res.sendStatus(404);
+    res.redirect(video.media);
+  });
+}
 app.use(
   "/api",
   rateLimit({ windowMs: 60000, limit: 200 }),
@@ -569,18 +604,16 @@ api.use(
     res: express.Response,
     next: express.NextFunction,
   ) => {
-    res
-      .status(error instanceof z.ZodError ? 400 : error.status || 400)
-      .json({
-        error:
-          error instanceof z.ZodError
-            ? "Check the submitted values"
-            : error.status
-              ? error.message
-              : error.code === 11000
-                ? "Already registered"
-                : "Request failed",
-      });
+    res.status(error instanceof z.ZodError ? 400 : error.status || 400).json({
+      error:
+        error instanceof z.ZodError
+          ? "Check the submitted values"
+          : error.status
+            ? error.message
+            : error.code === 11000
+              ? "Already registered"
+              : "Request failed",
+    });
   },
 );
 if (prod || process.env.STATIC === "true") {
