@@ -1,0 +1,86 @@
+[
+  {
+    "id": "nykOeWgQcHM",
+    "title": "Lecture 1: What is Computation?",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/a746f6bc380f5e6d807ffff5f56cd877_nykOeWgQcHM.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-1-what-is-computation/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_01_300k.mp4"
+  },
+  {
+    "id": "0jljZRnHwOI",
+    "title": "Lecture 2: Branching and Iteration",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/8a169eb715615fa0b797f83ff9d20ab8_0jljZRnHwOI.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-2-branching-and-iteration/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_02_300k.mp4"
+  },
+  {
+    "id": "SE4P7IVCunE",
+    "title": "Lecture 3: String Manipulation, Guess and Check, Approximations, Bisection",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/6e2747d4f92152b8a5cf50493d1345d0_SE4P7IVCunE.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-3-string-manipulation-guess-and-check-approximations-bisection/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_03_300k.mp4"
+  },
+  {
+    "id": "MjbuarJ7SE0",
+    "title": "Lecture 4: Decomposition, Abstraction, and Functions",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/89d4f8a478a957b49244641cb53d1cf8_MjbuarJ7SE0.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-4-decomposition-abstraction-and-functions/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_04_300k.mp4"
+  },
+  {
+    "id": "RvRKT-jXvko",
+    "title": "Lecture 5: Tuples, Lists, Aliasing, Mutability, and Cloning",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/87450a3bb883546da3cda15e422b259f_RvRKT-jXvko.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-5-tuples-lists-aliasing-mutability-and-cloning/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_05_300k.mp4"
+  },
+  {
+    "id": "WPSeyjX1-4s",
+    "title": "Lecture 6: Recursion and Dictionaries",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/47cee8b93c70579083a51a57875b4107_WPSeyjX1-4s.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-6-recursion-and-dictionaries/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_06_300k.mp4"
+  },
+  {
+    "id": "9H6muyZjms0",
+    "title": "Lecture 7: Testing, Debugging, Exceptions, and Assertions",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/6ee3c0a292f8549c97316557478ef6c6_9H6muyZjms0.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-7-testing-debugging-exceptions-and-assertions/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_07_300k.mp4"
+  },
+  {
+    "id": "-DP1i2ZU9gk",
+    "title": "Lecture 8: Object Oriented Programming",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/5a9c022658d65cbaab283244b3dd08f8_-DP1i2ZU9gk.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-8-object-oriented-programming/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_08_300k.mp4"
+  },
+  {
+    "id": "FlGjISF3l78",
+    "title": "Lecture 9: Python Classes and Inheritance",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/aed16ab8ac985193be54b211502f6790_FlGjISF3l78.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-9-python-classes-and-inheritance/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_09_300k.mp4"
+  },
+  {
+    "id": "o9nW0uBqvEo",
+    "title": "Lecture 10: Understanding Program Efficiency, Part 1",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/72291ca1d4a355abaa116a3156379efb_o9nW0uBqvEo.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-10-understanding-program-efficiency-part-1/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_10_300k.mp4"
+  },
+  {
+    "id": "7lQXYl_L28w",
+    "title": "Lecture 11: Understanding Program Efficiency, Part 2",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/aa2f1860d51a521b8a91c8e39b3330a8_7lQXYl_L28w.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-11-understanding-program-efficiency-part-2/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_11_300k.mp4"
+  },
+  {
+    "id": "6LOwPhPDwVc",
+    "title": "Lecture 12: Searching and Sorting",
+    "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/42d52f1c18495cef94a343364b38c7aa_6LOwPhPDwVc.vtt",
+    "source": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-12-searching-and-sorting/",
+    "media": "https://archive.org/download/MIT6.0001F16/MIT6_0001F16_Lecture_12_300k.mp4"
+  }
+]
