@@ -4,10 +4,11 @@ import { readFileSync, existsSync } from "node:fs";
 import { lines, parseVtt, norm, match, type Cue } from "../core";
 import { z } from "zod";
 if (existsSync(".env")) process.loadEnvFile();
-export const client = new MongoClient(
-  process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/phraseway",
-);
-export const db = client.db(),
+const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/phraseway";
+export const client = new MongoClient(uri);
+// Keep authentication options intact when Atlas supplies a connection-only URI.
+const hasDatabase = /^[^:]+:\/\/[^/?]+\/[^/?]+/.test(uri);
+export const db = client.db(hasDatabase ? undefined : "phraseway"),
   col = (name: string) => db.collection<any>(name);
 export const hash = (...x: unknown[]) =>
   createHash("sha256").update(JSON.stringify(x)).digest("hex");

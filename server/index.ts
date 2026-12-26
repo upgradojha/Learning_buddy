@@ -9,6 +9,7 @@ import { z } from "zod";
 import { createEmptyCard, fsrs } from "ts-fsrs";
 import {
   client,
+  db,
   col,
   setup,
   hash,
@@ -55,7 +56,7 @@ app.use(
   rateLimit({ windowMs: 60000, limit: 200 }),
   session({
     secret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),
-    store: MongoStore.create({ client }),
+    store: MongoStore.create({ client, dbName: db.databaseName }),
     resave: false,
     saveUninitialized: false,
     cookie: {

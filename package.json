@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "init": "tsx server/init.ts",
     "e2e": "playwright test",
-    "media": "tsx server/media.ts"
+    "media": "tsx server/media.ts",
+    "db:check": "tsx server/check.ts"
   },
   "keywords": [],
   "author": "",
